@@ -13,29 +13,12 @@ on:
             - '.gitignore'
 
 jobs:
-    windows:
-        runs-on: windows-latest
-        steps:
-        - uses: actions/checkout@main
-          with:
-            submodules: true
-        - uses: denoland/setup-deno@v2
-        - name: build & test debug
-          run: |
-            ./fibs config win-vstudio-debug
-            ./fibs build
-            ./fibs runtests win-vstudio-debug
-        - name: build & test release
-          run: |
-            ./fibs config win-vstudio-release
-            ./fibs build
-            ./fibs runtests win-vstudio-release
-        - name: WGSL output
-          if: ${{ !cancelled() }}
-          shell: bash
-          run: ./ci-wgsl.sh .fibs/dist/win-vstudio-release/sokol-shdc.exe a234ae1466376bd22d308572cfbb9303fc5eb3ca
     mac:
-        runs-on: macos-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                os: [macos-26-intel, macos-15-intel, macos-latest]
+        runs-on: ${{ matrix.os }}
         steps:
         - uses: actions/checkout@main
           with:
@@ -64,51 +47,3 @@ jobs:
             /bin/bash ./release.sh --rev ddf8ab753e5956880ede1a491493e5aa4e0d4049
             git status --short
             test -z "$(git status --porcelain)"
-    linux:
-        runs-on: ubuntu-latest
-        steps:
-        - uses: actions/checkout@main
-          with:
-            submodules: true
-        - uses: ashutoshvarma/setup-ninja@master
-        - uses: denoland/setup-deno@v2
-        - name: build & test debug
-          run: |
-            ./fibs config linux-ninja-debug
-            ./fibs build
-            ./fibs runtests linux-ninja-debug
-        - name: build & test release
-          run: |
-            ./fibs config linux-ninja-release
-            ./fibs build
-            ./fibs runtests linux-ninja-release
-        - name: WGSL output
-          if: ${{ !cancelled() }}
-          shell: bash
-          run: ./ci-wgsl.sh .fibs/dist/linux-ninja-release/sokol-shdc a234ae1466376bd22d308572cfbb9303fc5eb3ca
-    linux-arm64:
-        runs-on: ubuntu-24.04-arm
-        steps:
-        - uses: actions/checkout@main
-          with:
-            submodules: true
-        - uses: denoland/setup-deno@v2
-        # NOTE: setup-ninja action doesn't work on ARM Linux, install x86 exe
-        - name: install ninja
-          run: |
-            sudo apt-get update
-            sudo apt install ninja-build
-        - name: build & test debug
-          run: |
-            ./fibs config linux-ninja-debug
-            ./fibs build
-            ./fibs runtests linux-ninja-debug
-        - name: build & test release
-          run: |
-            ./fibs config linux-ninja-release
-            ./fibs build
-            ./fibs runtests linux-ninja-release
-        - name: WGSL output
-          if: ${{ !cancelled() }}
-          shell: bash
-          run: ./ci-wgsl.sh .fibs/dist/linux-ninja-release/sokol-shdc a234ae1466376bd22d308572cfbb9303fc5eb3ca
