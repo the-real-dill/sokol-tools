@@ -21,4 +21,4 @@
 	url = https://github.com/fmtlib/fmt.git
 [submodule "ext/tint-extract"]
 	path = ext/tint-extract
-	url = https://github.com/floooh/tint-extract
+	url = https://github.com/the-real-dill/tint-extract
