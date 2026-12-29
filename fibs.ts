@@ -230,6 +230,8 @@ export function build(b: Builder): void {
             });
             // declaration of 'x' hides previous local declaration
             t.addCompileOptions({ opts: ['/wd4324'], scope: 'public' });
+            // Tint's headers use __VA_OPT__, which needs the standard conforming preprocessor
+            t.addCompileOptions({ opts: ['/Zc:preprocessor'], scope: 'public' });
         }
     });
 }
